@@ -224,7 +224,7 @@ Before you begin, make sure you have the following installed:
 
 1. **Clone the repository**
    ```bash
-   git clone <your-repository-url>
+   git clone https://github.com/Ricardo1356/BookHub.git
    ```
 
 2. **Navigate to the project directory**
@@ -385,19 +385,6 @@ The project includes a CI/CD pipeline configuration (`.gitlab-ci.yml`) with two 
 2. **Test Stage**: Runs all unit tests
 
 The pipeline runs automatically on each push to the repository.
-
-## Authors
-- **xdekany**  
-- **xpiatkov**  
-- **xcech3**
-
-
-## Project Status
-
-BookHub is a fully functional prototype showcasing modern web development practices with .NET.
-
-> ⚙️ **Status:** Functional Prototype  
-> 💡 **Current Features:** Full CRUD operations, authentication, shopping cart, wishlists, gift cards, search, file uploads, and comprehensive MVC frontend.
 
 ## Use case diagram
 ![alt text](image.png)
