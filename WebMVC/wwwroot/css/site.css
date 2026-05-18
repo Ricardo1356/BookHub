@@ -1,0 +1,300 @@
+/* BookHub Custom Styles */
+
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+/* Focus states for accessibility */
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 0;
+  background-color: #f8f9fa;
+}
+
+/* Rating input styles */
+.rating-input input[type="radio"]:checked ~ label,
+.rating-input label:hover,
+.rating-input label:hover ~ label {
+  color: #ffc107 !important;
+}
+
+.rating-input input[type="radio"]:checked ~ label {
+  color: #ffc107 !important;
+}
+
+.rating-input {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+.rating-input input[type="radio"] {
+  display: none;
+}
+
+.rating-input label {
+  cursor: pointer;
+  font-size: 2rem;
+  color: #ddd;
+  transition: color 0.2s;
+}
+
+.rating-input label:hover,
+.rating-input label:hover ~ label,
+.rating-input input[type="radio"]:checked ~ label {
+  color: #ffc107;
+}
+
+/* Card hover effects */
+.card {
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+/* Book card specific styles */
+.card.h-100.shadow-sm:hover {
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Navbar enhancements */
+.navbar {
+  transition: background-color 0.3s ease;
+}
+
+.navbar .nav-link {
+  transition: color 0.2s ease, background-color 0.2s ease;
+  border-radius: 0.25rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.navbar-dark .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Dropdown menu styling */
+.dropdown-menu-dark .dropdown-item:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Form styling enhancements */
+.form-control, .form-select {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+}
+
+/* Button enhancements */
+.btn {
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+/* Alert styling */
+.alert {
+  border-radius: 0.5rem;
+  border-left-width: 4px;
+}
+
+.alert-success {
+  border-left-color: #198754;
+}
+
+.alert-danger {
+  border-left-color: #dc3545;
+}
+
+.alert-warning {
+  border-left-color: #ffc107;
+}
+
+.alert-info {
+  border-left-color: #0dcaf0;
+}
+
+/* Badge styling */
+.badge {
+  font-weight: 500;
+}
+
+/* Table styling improvements */
+.table {
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.table thead th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+}
+
+/* Pagination styling */
+.pagination .page-link {
+  border-radius: 0.25rem;
+  margin: 0 0.125rem;
+  transition: all 0.2s ease;
+}
+
+.pagination .page-link:hover {
+  transform: translateY(-1px);
+}
+
+/* Card header styling */
+.card-header {
+  font-weight: 600;
+}
+
+/* Footer styling */
+footer {
+  margin-top: auto;
+}
+
+footer a:hover {
+  color: #fff !important;
+}
+
+/* Search suggestions styling */
+#suggestions {
+  z-index: 1000;
+  max-height: 300px;
+  overflow-y: auto;
+  background: white;
+  border-radius: 0.375rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+#suggestions .list-group-item {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+#suggestions .list-group-item:hover {
+  background-color: #f8f9fa;
+}
+
+/* Hero section gradient */
+.bg-primary.rounded-4 {
+  background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%) !important;
+}
+
+/* Feature cards icon circle */
+.bg-opacity-10 {
+  opacity: 1 !important;
+}
+
+/* Custom scrollbar for better UX */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+/* Loading state for buttons */
+.btn.loading {
+  position: relative;
+  pointer-events: none;
+}
+
+.btn.loading::after {
+  content: "";
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  top: 50%;
+  left: 50%;
+  margin-left: -0.5rem;
+  margin-top: -0.5rem;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Smooth transitions for page elements */
+main {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Price display styling */
+.text-success.fw-bold,
+h2.text-success {
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Empty state styling */
+.alert-info {
+  background-color: #e7f5ff;
+  border-color: #74c0fc;
+}
+
+/* Rounded corners for images */
+.img-fluid.rounded {
+  border-radius: 0.5rem !important;
+}
+
+/* Book cover hover effect */
+.card-img-top {
+  transition: transform 0.3s ease;
+}
+
+.card:hover .card-img-top {
+  transform: scale(1.02);
+}

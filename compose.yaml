@@ -1,0 +1,24 @@
+services:
+  webmvc:
+    build:
+      context: .
+      dockerfile: WebMVC/Dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      - webmvc-data:/app/data
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: WebAPI/Dockerfile
+    ports:
+      - "5000:80"
+    volumes:
+      - api-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  webmvc-data:
+  api-data:

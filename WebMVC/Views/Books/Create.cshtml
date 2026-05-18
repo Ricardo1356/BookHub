@@ -1,0 +1,247 @@
+@using BL.DTOs.Book
+@model BookCreateDTO
+
+@{
+    ViewData["Title"] = "Create Book";
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="bi bi-plus-circle me-2"></i>@ViewData["Title"]</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form asp-action="Create" method="post" enctype="multipart/form-data">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label asp-for="Title" class="form-label fw-semibold">
+                                            <i class="bi bi-type me-1"></i>Title
+                                        </label>
+                                        <input asp-for="Title" class="form-control" placeholder="Enter book title" />
+                                        <span asp-validation-for="Title" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label asp-for="ISBN" class="form-label fw-semibold">
+                                            <i class="bi bi-upc me-1"></i>ISBN
+                                        </label>
+                                        <input asp-for="ISBN" class="form-control" placeholder="e.g., 978-0-123456-78-9" />
+                                        <span asp-validation-for="ISBN" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Description" class="form-label fw-semibold">
+                                    <i class="bi bi-text-paragraph me-1"></i>Description
+                                </label>
+                                <textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter book description"></textarea>
+                                <span asp-validation-for="Description" class="text-danger small"></span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label asp-for="Price" class="form-label fw-semibold">
+                                            <i class="bi bi-currency-dollar me-1"></i>Price
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">$</span>
+                                            <input asp-for="Price" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" />
+                                        </div>
+                                        <span asp-validation-for="Price" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label asp-for="PublishedYear" class="form-label fw-semibold">
+                                            <i class="bi bi-calendar me-1"></i>Published Year
+                                        </label>
+                                        <input asp-for="PublishedYear" class="form-control" type="number" min="1000" max="@DateTime.Now.Year" placeholder="e.g., 2024" />
+                                        <span asp-validation-for="PublishedYear" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label asp-for="CoverImage" class="form-label fw-semibold">
+                                            <i class="bi bi-image me-1"></i>Cover Image
+                                        </label>
+                                        <input asp-for="CoverImage" type="file" class="form-control" accept="image/*" />
+                                        <span asp-validation-for="CoverImage" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="AuthorId" class="form-label fw-semibold">
+                                            <i class="bi bi-person me-1"></i>Author
+                                        </label>
+                                        <select asp-for="AuthorId" asp-items="ViewBag.Authors" class="form-select">
+                                            <option value="">-- Select Author --</option>
+                                        </select>
+                                        <span asp-validation-for="AuthorId" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="PublisherId" class="form-label fw-semibold">
+                                            <i class="bi bi-building me-1"></i>Publisher
+                                        </label>
+                                        <select asp-for="PublisherId" asp-items="ViewBag.Publishers" class="form-select">
+                                            <option value="">-- Select Publisher --</option>
+                                        </select>
+                                        <span asp-validation-for="PublisherId" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-tags me-1"></i>Genres
+                                </label>
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            @foreach (var genre in ViewBag.Genres as SelectList)
+                                            {
+                                                var genreId = int.Parse(genre.Value);
+                                                var isChecked = Model.GenreIds?.Contains(genreId) ?? false;
+                                                var isPrimary = Model.PrimaryGenreId == genreId;
+
+                                                <div class="col-md-6 col-lg-4 mb-2">
+                                                    <div class="d-flex align-items-center p-2 bg-white rounded border">
+                                                        <div class="form-check me-3">
+                                                            <input class="form-check-input"
+                                                                   type="checkbox"
+                                                                   name="GenreIds"
+                                                                   value="@genre.Value"
+                                                                   @(isChecked ? "checked" : "")
+                                                                   id="genreCheck_@genreId" />
+                                                            <label class="form-check-label" for="genreCheck_@genreId">
+                                                                @genre.Text
+                                                            </label>
+                                                        </div>
+                                                        <div class="form-check ms-auto">
+                                                            <input class="form-check-input"
+                                                                   type="radio"
+                                                                   name="PrimaryGenreId"
+                                                                   value="@genre.Value"
+                                                                   @(isPrimary ? "checked" : "")
+                                                                   id="genrePrimary_@genreId"
+                                                                   @(isChecked ? "" : "disabled") />
+                                                            <label class="form-check-label small text-muted" for="genrePrimary_@genreId">
+                                                                Primary
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                        <small class="text-muted">
+                                            <i class="bi bi-info-circle me-1"></i>Select genres and mark one as primary
+                                        </small>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="GenreIds" class="text-danger small"></span>
+                                <span asp-validation-for="PrimaryGenreId" class="text-danger small"></span>
+                            </div>
+
+                            <hr />
+
+                            <div class="d-flex justify-content-between">
+                                <a asp-action="Index" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left me-1"></i>Back to List
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-1"></i>Create Book
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener("change", function (e) {
+            if (e.target.matches("input[type='checkbox'][name='GenreIds']")) {
+                const id = e.target.value;
+                const radio = document.getElementById("genrePrimary_" + id);
+
+                if (e.target.checked) {
+                    radio.disabled = false;
+                    
+                    // Auto-select as primary if no other primary is selected
+                    const anyPrimarySelected = document.querySelector("input[name='PrimaryGenreId']:checked");
+                    if (!anyPrimarySelected) {
+                        radio.checked = true;
+                    }
+                } else {
+                    radio.checked = false;
+                    radio.disabled = true;
+                    
+                    // If this was the primary, select another checked genre as primary
+                   const remainingChecked = document.querySelectorAll("input[type='checkbox'][name='GenreIds']:checked");
+                    if (remainingChecked.length > 0) {
+                        const anyPrimarySelected = document.querySelector("input[name='PrimaryGenreId']:checked:not(:disabled)");
+                        if (!anyPrimarySelected) {
+                            // Select first remaining as primary
+                            const firstId = remainingChecked[0].value;
+                            document.getElementById("genrePrimary_" + firstId).checked = true;
+                        }
+                    }
+                }
+            }
+        });
+                const form = document.querySelector("form[asp-action='Create']");
+        form.addEventListener("submit", function (e) {
+            const checkedGenres = document.querySelectorAll("input[type='checkbox'][name='GenreIds']:checked");
+            if (checkedGenres.length === 0) {
+                e.preventDefault();
+                alert("Please select at least one genre.");
+                return false;
+            }
+
+            // Optional: validate primary genre is selected (redundant with JS above)
+            const primary = document.querySelector("input[name='PrimaryGenreId']:checked");
+            if (!primary) {
+                e.preventDefault();
+                alert("Please select a primary genre.");
+                return false;
+            }
+
+            // File validation
+            const fileInput = document.querySelector("input[type='file'][name='CoverImage']");
+            if (fileInput && fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const allowedTypes = ["image/jpeg", "image/png"];
+                const maxSize = 2 * 1024 * 1024; // 2MB
+
+                if (!allowedTypes.includes(file.type)) {
+                    e.preventDefault();
+                    alert("Cover image must be JPG or PNG.");
+                    return false;
+                }
+
+                if (file.size > maxSize) {
+                    e.preventDefault();
+                    alert("Cover image must be smaller than 2MB.");
+                    return false;
+                }
+            }
+        });
+    </script>
+}

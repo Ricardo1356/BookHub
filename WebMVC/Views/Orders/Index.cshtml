@@ -1,0 +1,103 @@
+@using BL.Common
+@using BL.DTOs.Order
+@using DAL.Enums
+@model PagedResult<OrderDTO>
+
+@{
+    ViewData["Title"] = "Orders";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center">
+        <i class="bi bi-receipt text-primary me-3" style="font-size: 2rem;"></i>
+        <h2 class="mb-0">@ViewData["Title"]</h2>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Create New Order
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Order #</th>
+                        <th>User ID</th>
+                        <th>Order Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Items</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Items)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-bold">#@order.Id</td>
+                            <td><i class="bi bi-person text-muted me-1"></i>@order.UserId</td>
+                            <td>
+                                <i class="bi bi-calendar3 text-muted me-1"></i>
+                                @order.OrderDate.ToString("yyyy-MM-dd HH:mm")
+                            </td>
+                            <td class="fw-bold text-primary">@order.TotalAmount.ToString("C")</td>
+                            <td>
+                                @{
+                                    var badgeClass = order.Status switch
+                                    {
+                                        OrderStatus.Pending => "bg-warning text-dark",
+                                        OrderStatus.Paid => "bg-info",
+                                        OrderStatus.Shipped => "bg-primary",
+                                        OrderStatus.Completed => "bg-success",
+                                        OrderStatus.Refunded => "bg-danger",
+                                        _ => "bg-secondary"
+                                    };
+                                    var statusIcon = order.Status switch
+                                    {
+                                        OrderStatus.Completed => "bi-check-circle",
+                                        OrderStatus.Pending => "bi-clock",
+                                        OrderStatus.Shipped => "bi-truck",
+                                        OrderStatus.Paid => "bi-credit-card",
+                                        OrderStatus.Refunded => "bi-arrow-return-left",
+                                        _ => "bi-question-circle"
+                                    };
+                                }
+                                <span class="badge @badgeClass">
+                                    <i class="bi @statusIcon me-1"></i>@order.Status
+                                </span>
+                            </td>
+                            <td><span class="badge bg-secondary">@order.Items.Count item(s)</span></td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Update" asp-route-id="@order.Id" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@order.Id" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="text-muted mt-3">
+    <small><i class="bi bi-info-circle me-1"></i>Showing @Model.Items.Count of @Model.TotalCount orders (Page @Model.PageNumber)</small>
+</div>

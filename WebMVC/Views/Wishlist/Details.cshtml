@@ -1,0 +1,126 @@
+@using BL.DTOs.Wishlist
+@using WebMVC.Models
+@model WishlistDTO
+
+@{
+    ViewData["Title"] = $"Wishlist: {Model.Name}";
+    var itemsWithBooks = ViewBag.ItemsWithBooks as List<WishlistItemViewModel> ?? new List<WishlistItemViewModel>();
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-heart-fill text-danger me-3" style="font-size: 2rem;"></i>
+            <div>
+                <h2 class="mb-0">@Model.Name</h2>
+                <small class="text-muted">@itemsWithBooks.Count item(s)</small>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-warning">
+                <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-1"></i>Delete
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!itemsWithBooks.Any())
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-bookmark text-muted" style="font-size: 4rem;"></i>
+                <h4 class="mt-3 text-muted">This wishlist is empty</h4>
+                <p class="text-muted mb-4">Browse our book collection and add books to this wishlist.</p>
+                <a asp-controller="Books" asp-action="Index" class="btn btn-primary btn-lg">
+                    <i class="bi bi-book me-2"></i>Browse Books
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var itemViewModel in itemsWithBooks)
+            {
+                var book = itemViewModel.Book;
+                var item = itemViewModel.Item;
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        @if (!string.IsNullOrEmpty(book.CoverImageUrl))
+                        {
+                            <img src="@book.CoverImageUrl" class="card-img-top" alt="@book.Title" style="height: 280px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 280px;">
+                                <i class="bi bi-book" style="font-size: 3rem;"></i>
+                            </div>
+                        }
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@book.Title</h5>
+                            <p class="card-text text-muted">
+                                <i class="bi bi-person me-1"></i>@book.Author.FirstName @book.Author.LastName
+                            </p>
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="fs-5 fw-bold text-primary">@book.Price.ToString("C")</span>
+                                    @if (book.Status == DAL.Enums.BookStatus.Active)
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Available</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@book.Status</span>
+                                    }
+                                </div>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye me-1"></i>Details
+                                    </a>
+                                    @if (book.Status == DAL.Enums.BookStatus.Active)
+                                    {
+                                        <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                                            <input type="hidden" name="bookId" value="@book.Id" />
+                                            <input type="hidden" name="quantity" value="1" />
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                                            </button>
+                                        </form>
+                                    }
+                                    <form asp-action="RemoveFromWishlist" method="post" class="d-inline">
+                                        <input type="hidden" name="wishlistId" value="@Model.Id" />
+                                        <input type="hidden" name="itemId" value="@item.Id" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

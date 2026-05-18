@@ -1,0 +1,138 @@
+@using BL.DTOs.Order
+@using DAL.Enums
+@model OrderDTO
+
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+    
+    var statusBadgeClass = Model.Status switch
+    {
+        OrderStatus.Pending => "bg-warning text-dark",
+        OrderStatus.Paid => "bg-info",
+        OrderStatus.Shipped => "bg-primary",
+        OrderStatus.Completed => "bg-success",
+        OrderStatus.Refunded => "bg-danger",
+        _ => "bg-secondary"
+    };
+    
+    var statusIcon = Model.Status switch
+    {
+        OrderStatus.Completed => "bi-check-circle",
+        OrderStatus.Pending => "bi-clock",
+        OrderStatus.Shipped => "bi-truck",
+        OrderStatus.Paid => "bi-credit-card",
+        OrderStatus.Refunded => "bi-arrow-return-left",
+        _ => "bi-question-circle"
+    };
+    
+    var paymentBadgeClass = Model.PaymentStatus switch
+    {
+        PaymentStatus.Paid => "bg-success",
+        PaymentStatus.Pending => "bg-warning text-dark",
+        PaymentStatus.Failed => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="bi bi-receipt me-2"></i>Order #@Model.Id
+                </h4>
+                <div>
+                    <span class="badge @statusBadgeClass fs-6 me-2">
+                        <i class="bi @statusIcon me-1"></i>@Model.Status
+                    </span>
+                    <span class="badge @paymentBadgeClass fs-6">
+                        <i class="bi bi-credit-card me-1"></i>@Model.PaymentStatus
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h6 class="text-muted text-uppercase mb-3">Order Information</h6>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5"><i class="bi bi-calendar3 me-1 text-primary"></i>Order Date</dt>
+                        <dd class="col-sm-7">@Model.OrderDate.ToString("dd.MM.yyyy HH:mm")</dd>
+
+                        @if (Model.GiftCardCouponCode != null)
+                        {
+                            <dt class="col-sm-5"><i class="bi bi-gift me-1 text-primary"></i>Gift Card</dt>
+                            <dd class="col-sm-7">
+                                <code class="bg-success text-white px-2 py-1 rounded">@Model.GiftCardCouponCode</code>
+                                @if (Model.GiftCardDiscount.HasValue)
+                                {
+                                    <span class="text-success ms-2">-@Model.GiftCardDiscount.Value.ToString("C")</span>
+                                }
+                            </dd>
+                        }
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <div class="card bg-light border-0">
+                        <div class="card-body text-center">
+                            <p class="text-muted mb-1">Total Amount</p>
+                            <h2 class="text-primary mb-0">@Model.TotalAmount.ToString("C")</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h6 class="text-muted text-uppercase mb-3">
+                <i class="bi bi-bag me-1"></i>Order Items
+            </h6>
+            @if (Model.Items.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Book</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Books" asp-action="Details" asp-route-id="@item.BookId" class="text-decoration-none">
+                                            <i class="bi bi-book me-1"></i>Book #@item.BookId
+                                        </a>
+                                    </td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-end">@item.UnitPrice.ToString("C")</td>
+                                    <td class="text-end fw-bold">@((item.Quantity * item.UnitPrice).ToString("C"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="3" class="text-end">Total:</th>
+                                <th class="text-end text-primary">@Model.TotalAmount.ToString("C")</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>No items in this order.
+                </div>
+            }
+
+            <div class="mt-4">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to My Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

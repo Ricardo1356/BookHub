@@ -1,0 +1,268 @@
+@model BL.DTOs.Book.BookDTO
+@using BL.DTOs.Wishlist
+@using BL.DTOs.Rating
+@{
+    ViewData["Title"] = "Book Details";
+    var ratings = ViewBag.Ratings as List<RatingDTO> ?? new List<RatingDTO>();
+    var userRating = ViewBag.UserRating as RatingDTO;
+    var averageRating = ViewBag.AverageRating as double? ?? 0;
+    var ratingCount = ViewBag.RatingCount as int? ?? 0;
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <div class="row">
+                <!-- Book Cover -->
+                <div class="col-md-4 mb-4 mb-md-0">
+                    @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+                    {
+                        <img src="@Model.CoverImageUrl" alt="@Model.Title" class="img-fluid rounded shadow" />
+                    }
+                    else
+                    {
+                        <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded" style="height: 400px;">
+                            <i class="bi bi-book" style="font-size: 4rem;"></i>
+                        </div>
+                    }
+                </div>
+
+                <!-- Book Details -->
+                <div class="col-md-8">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h2 class="mb-0">@Model.Title</h2>
+                        <span class="badge @(Model.Status == DAL.Enums.BookStatus.Active ? "bg-success" : Model.Status == DAL.Enums.BookStatus.Sold ? "bg-warning text-dark" : "bg-danger") fs-6">
+                            @Model.Status
+                        </span>
+                    </div>
+
+                    <!-- Rating Summary -->
+                    @if (ratingCount > 0)
+                    {
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="fs-4 fw-bold me-2">@averageRating.ToString("F1")</span>
+                            <div class="text-warning me-2">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi @(i <= Math.Round(averageRating) ? "bi-star-fill" : "bi-star")"></i>
+                                }
+                            </div>
+                            <span class="text-muted">(@ratingCount @(ratingCount == 1 ? "rating" : "ratings"))</span>
+                        </div>
+                    }
+                    
+                    <dl class="row">
+                        <dt class="col-sm-4"><i class="bi bi-person me-1 text-primary"></i>Author</dt>
+                        <dd class="col-sm-8">@Model.Author.FirstName @Model.Author.LastName</dd>
+
+                        <dt class="col-sm-4"><i class="bi bi-building me-1 text-primary"></i>Publisher</dt>
+                        <dd class="col-sm-8">@Model.Publisher.Name</dd>
+
+                        <dt class="col-sm-4"><i class="bi bi-calendar me-1 text-primary"></i>Published Year</dt>
+                        <dd class="col-sm-8">@Model.PublishedYear</dd>
+
+                        <dt class="col-sm-4"><i class="bi bi-upc me-1 text-primary"></i>ISBN</dt>
+                        <dd class="col-sm-8">@(Model.ISBN ?? "N/A")</dd>
+
+                        <dt class="col-sm-4"><i class="bi bi-tags me-1 text-primary"></i>Genres</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Genres?.Any() ?? false)
+                            {
+                                @foreach (var genre in Model.Genres)
+                                {
+                                    <span class="badge @(genre.IsPrimary ? "bg-primary" : "bg-secondary") me-1">
+                                        @genre.Genre.Name @(genre.IsPrimary ? "(Primary)" : "")
+                                    </span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">No genres assigned</span>
+                            }
+                        </dd>
+                    </dl>
+
+                    <div class="bg-light rounded p-3 mb-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">Price</span>
+                            <span class="fs-3 fw-bold text-primary">@Model.Price.ToString("C")</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (User.Identity?.IsAuthenticated == true && Model.Status == DAL.Enums.BookStatus.Active)
+                        {
+                            <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                                <input type="hidden" name="bookId" value="@Model.Id" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                            </form>
+                            
+                            @if ((ViewBag.Wishlists as List<WishlistDTO>)?.Any() == true)
+                            {
+                                var wishlists = ViewBag.Wishlists as List<WishlistDTO>;
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-danger btn-lg dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-heart me-1"></i>Add to Wishlist
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        @foreach (var wishlist in wishlists!)
+                                        {
+                                            <li>
+                                                <form asp-controller="Wishlist" asp-action="AddToWishlist" method="post" class="d-inline">
+                                                    <input type="hidden" name="bookId" value="@Model.Id" />
+                                                    <input type="hidden" name="wishlistId" value="@wishlist.Id" />
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="bi bi-heart me-2"></i>@wishlist.Name
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Wishlist" asp-action="Create">
+                                                <i class="bi bi-plus-circle me-2"></i>Create New Wishlist
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            }
+                            else
+                            {
+                                <a asp-controller="Wishlist" asp-action="Create" class="btn btn-outline-danger btn-lg">
+                                    <i class="bi bi-heart me-1"></i>Add to Wishlist
+                                </a>
+                            }
+                        }
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-warning btn-lg">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-lg">
+                                <i class="bi bi-trash me-1"></i>Delete
+                            </a>
+                        }
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left me-1"></i>Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="mt-4 pt-4 border-top">
+                <h5><i class="bi bi-text-paragraph me-2"></i>Description</h5>
+                <p class="text-muted">@Model.Description</p>
+            </div>
+
+            <!-- Edit History (Admin Info) -->
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="mt-4 pt-4 border-top">
+                    <h6 class="text-muted"><i class="bi bi-clock-history me-2"></i>Edit History</h6>
+                    <small class="text-muted">
+                        Edited @Model.EditCount time(s) | 
+                        Last edited by @Model.Editor?.FirstName @Model.Editor?.LastName (@Model.Editor?.Email) on @Model.UpdatedAt.ToString("dd.MM.yyyy HH:mm")
+                    </small>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Ratings Section -->
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0"><i class="bi bi-star me-2"></i>Ratings & Reviews</h5>
+        </div>
+        <div class="card-body">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="card bg-light border-0 mb-4">
+                    <div class="card-body">
+                        <h6 class="mb-3">@(userRating != null ? "Update Your Rating" : "Rate This Book")</h6>
+                        <form asp-controller="Rating" asp-action="CreateOrUpdate" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="bookId" value="@Model.Id" />
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Your Rating</label>
+                                <div class="rating-input">
+                                    @for (int i = 5; i >= 1; i--)
+                                    {
+                                        <input type="radio" name="score" id="star@(Model.Id)_@i" value="@i" @(userRating?.Score == i ? "checked" : "") required />
+                                        <label for="star@(Model.Id)_@i">★</label>
+                                    }
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="comment" class="form-label">Comment (Optional)</label>
+                                <textarea class="form-control" id="comment" name="comment" rows="3" placeholder="Share your thoughts about this book...">@(userRating?.Comment ?? "")</textarea>
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-send me-1"></i>@(userRating != null ? "Update Rating" : "Submit Rating")
+                                </button>
+                                @if (userRating != null)
+                                {
+                                    <form asp-controller="Rating" asp-action="Delete" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@userRating.Id" />
+                                        <input type="hidden" name="bookId" value="@Model.Id" />
+                                        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to delete your rating?');">
+                                            <i class="bi bi-trash me-1"></i>Delete
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <a asp-controller="Account" asp-action="Login" class="alert-link">Login</a> to rate this book.
+                </div>
+            }
+
+            @if (ratings.Any())
+            {
+                <h6 class="mb-3">All Reviews (@ratings.Count)</h6>
+                @foreach (var rating in ratings.OrderByDescending(r => r.Id))
+                {
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-warning mb-1">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="bi @(i <= rating.Score ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                    <span class="ms-2 text-dark fw-bold">@rating.Score/5</span>
+                                </div>
+                                @if (!string.IsNullOrEmpty(rating.Comment))
+                                {
+                                    <p class="mb-1">@rating.Comment</p>
+                                }
+                                <small class="text-muted">User #@rating.UserId</small>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else if (!User.Identity?.IsAuthenticated == true || userRating == null)
+            {
+                <p class="text-muted text-center py-3">
+                    <i class="bi bi-chat-square-text me-1"></i>No reviews yet. Be the first to rate this book!
+                </p>
+            }
+        </div>
+    </div>
+</div>

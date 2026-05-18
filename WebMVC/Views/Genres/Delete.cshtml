@@ -1,0 +1,58 @@
+@model BL.DTOs.Genre.GenreDTO
+
+@{
+    ViewData["Title"] = "Delete Genre";
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-sm border-danger">
+                    <div class="card-header bg-danger text-white py-3">
+                        <h4 class="mb-0"><i class="bi bi-trash me-2"></i>@ViewData["Title"]</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Warning!</strong> This action cannot be undone.
+                        </div>
+
+                        <div class="text-center mb-4">
+                            <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                <i class="bi bi-tags text-danger" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5><span class="badge bg-danger fs-5">@Model.Name</span></h5>
+                        </div>
+
+                        <dl class="row">
+                            <dt class="col-sm-4"><i class="bi bi-hash me-1 text-muted"></i>ID</dt>
+                            <dd class="col-sm-8">#@Model.Id</dd>
+
+                            <dt class="col-sm-4"><i class="bi bi-tag me-1 text-muted"></i>Name</dt>
+                            <dd class="col-sm-8">@Model.Name</dd>
+                        </dl>
+
+                        <div class="alert alert-danger text-center">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            Deleting this genre may affect books that use it!
+                        </div>
+
+                        <hr />
+
+                        <form asp-action="DeleteConfirmed" method="post" class="d-flex justify-content-between">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i>Delete Genre
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

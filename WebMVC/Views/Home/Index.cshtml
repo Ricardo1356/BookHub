@@ -1,0 +1,145 @@
+@using DAL.Models
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<LocalIdentityUser> SignInManager
+@{
+    ViewData["Title"] = "Welcome to BookHub";
+}
+
+<!-- Hero Section -->
+<div class="bg-primary text-white rounded-4 p-5 mb-5 shadow">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="bi bi-book-half me-3"></i>Welcome to BookHub
+            </h1>
+            <p class="lead mb-4">
+                Your digital marketplace for discovering, purchasing, and managing books across a wide range of genres.
+                Find your next favorite read today!
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Books" asp-action="Index" class="btn btn-light btn-lg">
+                    <i class="bi bi-search me-2"></i>Browse Books
+                </a>
+                @if (!SignInManager.IsSignedIn(User))
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-person-plus me-2"></i>Get Started
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4 d-none d-lg-block text-center">
+            <i class="bi bi-book display-1" style="font-size: 8rem; opacity: 0.2;"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center">
+            <div class="card-body p-4">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-collection text-primary" style="font-size: 2rem;"></i>
+                </div>
+                <h4 class="card-title">Browse Books</h4>
+                <p class="card-text text-muted">
+                    Explore an extensive catalog of books and easily filter them by author, publisher, or genre to find exactly what you're looking for.
+                </p>
+                <a asp-controller="Books" asp-action="Index" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-right me-1"></i>Explore Catalog
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center">
+            <div class="card-body p-4">
+                <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-heart text-success" style="font-size: 2rem;"></i>
+                </div>
+                <h4 class="card-title">Personalized Experience</h4>
+                <p class="card-text text-muted">
+                    Create wishlists, track your purchase history, and rate books you've read. Your personalized dashboard keeps everything organized.
+                </p>
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <a asp-controller="Wishlist" asp-action="Index" class="btn btn-outline-success">
+                        <i class="bi bi-arrow-right me-1"></i>My Wishlists
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-success">
+                        <i class="bi bi-arrow-right me-1"></i>Sign Up Free
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center">
+            <div class="card-body p-4">
+                <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-shield-check text-warning" style="font-size: 2rem;"></i>
+                </div>
+                <h4 class="card-title">Secure Purchasing</h4>
+                <p class="card-text text-muted">
+                    Enjoy a secure purchasing workflow with account-based order tracking, transparent pricing, and gift card support.
+                </p>
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-warning">
+                        <i class="bi bi-arrow-right me-1"></i>View Cart
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-warning">
+                        <i class="bi bi-arrow-right me-1"></i>Login
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats / Call to Action -->
+@if (!SignInManager.IsSignedIn(User))
+{
+    <div class="bg-light rounded-4 p-5 text-center">
+        <h2 class="mb-3">Ready to Start Reading?</h2>
+        <p class="text-muted mb-4">
+            Join BookHub today and get access to thousands of books. Create wishlists, track orders, and discover your next favorite author.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg px-4">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Login
+            </a>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary btn-lg px-4">
+                <i class="bi bi-person-plus me-2"></i>Create Account
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="bg-light rounded-4 p-5">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3 class="mb-2"><i class="bi bi-emoji-smile me-2"></i>Welcome back!</h3>
+                <p class="text-muted mb-0">Continue exploring our collection or check on your orders.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a asp-controller="Books" asp-action="Index" class="btn btn-primary me-2">
+                    <i class="bi bi-book me-1"></i>Browse Books
+                </a>
+                <a asp-controller="MyOrders" asp-action="Index" class="btn btn-outline-primary">
+                    <i class="bi bi-bag-check me-1"></i>My Orders
+                </a>
+            </div>
+        </div>
+    </div>
+}

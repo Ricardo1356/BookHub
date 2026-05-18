@@ -1,0 +1,57 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-body text-center p-5">
+                    <div class="mb-4">
+                        <i class="bi bi-exclamation-triangle text-danger" style="font-size: 5rem;"></i>
+                    </div>
+                    <h1 class="display-5 text-danger mb-3">Oops! Something went wrong</h1>
+                    <p class="lead text-muted mb-4">
+                        We encountered an error while processing your request. Please try again or contact support if the problem persists.
+                    </p>
+
+                    @if (Model.ShowRequestId)
+                    {
+                        <div class="alert alert-secondary d-inline-block">
+                            <small>
+                                <strong>Request ID:</strong> <code>@Model.RequestId</code>
+                            </small>
+                        </div>
+                    }
+
+                    <div class="mt-4">
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-lg me-2">
+                            <i class="bi bi-house me-1"></i>Go to Home
+                        </a>
+                        <a href="javascript:history.back()" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left me-1"></i>Go Back
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            @if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
+            {
+                <div class="card mt-4 border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <i class="bi bi-bug me-2"></i>Development Information
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <strong>Note:</strong> This detailed information is only shown in the Development environment.
+                        </p>
+                        <p class="text-muted small mb-0">
+                            Set <code>ASPNETCORE_ENVIRONMENT</code> to <code>Production</code> to hide this information in deployed applications.
+                        </p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

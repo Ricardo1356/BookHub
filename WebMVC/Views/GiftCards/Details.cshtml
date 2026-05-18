@@ -1,0 +1,150 @@
+@using BL.DTOs.GiftCard
+@model GiftCardDTO
+
+@{
+    ViewData["Title"] = $"Gift Card - {Model.Name}";
+
+    var now = DateTime.UtcNow;
+    var isActive = now >= Model.ValidFrom && now <= Model.ValidTo;
+    var isFuture = now < Model.ValidFrom;
+    var isExpired = now > Model.ValidTo;
+
+    var statusBadge = isActive ? "bg-success" : isFuture ? "bg-info" : "bg-secondary";
+    var statusText = isActive ? "Active" : isFuture ? "Future" : "Expired";
+    var statusIcon = isActive ? "bi-check-circle" : isFuture ? "bi-clock" : "bi-x-circle";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="bi bi-gift me-2"></i>@Model.Name
+                </h4>
+                <span class="badge @statusBadge fs-6">
+                    <i class="bi @statusIcon me-1"></i>@statusText
+                </span>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h6 class="text-muted text-uppercase mb-3">Gift Card Details</h6>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5"><i class="bi bi-hash me-1 text-primary"></i>ID</dt>
+                        <dd class="col-sm-7">#@Model.Id</dd>
+
+                        <dt class="col-sm-5"><i class="bi bi-gift me-1 text-primary"></i>Name</dt>
+                        <dd class="col-sm-7">@Model.Name</dd>
+
+                        <dt class="col-sm-5"><i class="bi bi-currency-dollar me-1 text-primary"></i>Discount</dt>
+                        <dd class="col-sm-7"><strong class="text-success fs-5">$@Model.Amount.ToString("N2")</strong></dd>
+
+                        <dt class="col-sm-5"><i class="bi bi-calendar-check me-1 text-primary"></i>Valid From</dt>
+                        <dd class="col-sm-7">@Model.ValidFrom.ToString("yyyy-MM-dd HH:mm")</dd>
+
+                        <dt class="col-sm-5"><i class="bi bi-calendar-x me-1 text-primary"></i>Valid To</dt>
+                        <dd class="col-sm-7">@Model.ValidTo.ToString("yyyy-MM-dd HH:mm")</dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    @{
+                        var usedCoupons = Model.Coupons.Count(c => c.IsUsed);
+                        var totalCoupons = Model.Coupons.Count;
+                        var availableCoupons = totalCoupons - usedCoupons;
+                    }
+                    <div class="card bg-light border-0">
+                        <div class="card-body text-center">
+                            <i class="bi bi-ticket-perforated text-primary mb-2" style="font-size: 2rem;"></i>
+                            <h5 class="card-title">Coupons Status</h5>
+                            <h2 class="text-primary">@availableCoupons / @totalCoupons</h2>
+                            <p class="text-muted mb-0">Available Coupons</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h6 class="text-muted text-uppercase mb-3">
+                <i class="bi bi-ticket-perforated me-1"></i>Coupons
+            </h6>
+            @if (Model.Coupons.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Coupon ID</th>
+                                <th>Code</th>
+                                <th>Status</th>
+                                <th>Used In Order</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var coupon in Model.Coupons.OrderBy(c => c.IsUsed).ThenBy(c => c.Code))
+                            {
+                                <tr class="@(coupon.IsUsed ? "table-secondary" : "")">
+                                    <td>#@coupon.Id</td>
+                                    <td>
+                                        <code class="bg-primary text-white px-2 py-1 rounded">@coupon.Code</code>
+                                    </td>
+                                    <td>
+                                        @if (coupon.IsUsed)
+                                        {
+                                            <span class="badge bg-secondary"><i class="bi bi-check me-1"></i>Used</span>
+                                        }
+                                        else if (isActive)
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Available</span>
+                                        }
+                                        else if (isFuture)
+                                        {
+                                            <span class="badge bg-info"><i class="bi bi-clock me-1"></i>Not Yet Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-x-circle me-1"></i>Expired</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (coupon.OrderId.HasValue)
+                                        {
+                                            <a asp-controller="Orders" asp-action="Details" asp-route-id="@coupon.OrderId" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-receipt me-1"></i>Order #@coupon.OrderId
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>No coupons created for this gift card.
+                </div>
+            }
+
+            <hr class="my-4" />
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to List
+                </a>
+                <div class="d-flex gap-2">
+                    <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-warning">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,74 @@
+@using BL.DTOs.Order
+@using DAL.Enums
+@model OrderCreateDTO
+
+@{
+    ViewData["Title"] = "Create Order";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle me-2"></i>@ViewData["Title"]</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="UserId" class="form-label fw-semibold">
+                                <i class="bi bi-person me-1"></i>User
+                            </label>
+                            <select asp-for="UserId" asp-items="ViewBag.Users" class="form-select">
+                                <option value="">-- Select User --</option>
+                            </select>
+                            <span asp-validation-for="UserId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Status" class="form-label fw-semibold">
+                                <i class="bi bi-flag me-1"></i>Status
+                            </label>
+                            <select asp-for="Status" asp-items="ViewBag.Statuses" class="form-select"></select>
+                            <span asp-validation-for="Status" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="GiftCardCouponCode" class="form-label fw-semibold">
+                                <i class="bi bi-gift me-1"></i>Gift Card Coupon Code (Optional)
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                                <input asp-for="GiftCardCouponCode" class="form-control" placeholder="e.g., HOLIDAY2024" />
+                            </div>
+                            <span asp-validation-for="GiftCardCouponCode" class="text-danger small"></span>
+                            <small class="form-text text-muted">Apply a gift card coupon to get a discount.</small>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <small>Order items can be added after creating the order.</small>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Create Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
